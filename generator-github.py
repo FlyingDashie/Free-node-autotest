@@ -2267,8 +2267,12 @@ def _collect_single_source(source: dict[str, Any]) -> list[dict[str, Any]]:
         label = "discovery failed" if discover_pages else "source failed"
         print(f"[WARN] {label} | url={page}")
     if source_found:
+        contrib = [url for url, _, new in ingest_hits if new > 0 and not url.startswith("embedded:")]
         if crg_archive:
             extra = f" | url={crg_archive}"
+        elif contrib:
+            agg = _aggregate_urls(contrib)
+            extra = f" | from={len(contrib)} | url={agg}" if len(contrib) > 1 else f" | url={agg}"
         elif discover_pages:
             extra = f" | url={_aggregate_urls(discover_pages)}"
         elif used_url:
