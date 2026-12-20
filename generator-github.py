@@ -2017,6 +2017,7 @@ def _collect_single_source(source: dict[str, Any]) -> list[dict[str, Any]]:
     discover_pages: list[str] = []
     first_pages: list[str] = []
     ingest_hits: list[tuple[str, list[str], int]] = []
+    contrib_urls: list[str] = []
     tried_addrs: set[str] = set()
     discovered_pages: set[str] = set()
     reserved_addrs: set[str] = set()
@@ -2024,9 +2025,12 @@ def _collect_single_source(source: dict[str, Any]) -> list[dict[str, Any]]:
         reserved_addrs.update(_queue_addr_keys(later, source))
 
     def _print_hits() -> None:
-        nonlocal ingest_hits
+        nonlocal ingest_hits, contrib_urls
         if not ingest_hits:
             return
+        for url, _, new in ingest_hits:
+            if new > 0 and not url.startswith("embedded:"):
+                contrib_urls.append(url)
         head = set(first_pages)
         ordered = [row for row in ingest_hits if row[0] in head] + [
             row for row in ingest_hits if row[0] not in head
@@ -2267,7 +2271,7 @@ def _collect_single_source(source: dict[str, Any]) -> list[dict[str, Any]]:
         label = "discovery failed" if discover_pages else "source failed"
         print(f"[WARN] {label} | url={page}")
     if source_found:
-        contrib = [url for url, _, new in ingest_hits if new > 0 and not url.startswith("embedded:")]
+        contrib = contrib_urls
         if crg_archive:
             extra = f" | url={crg_archive}"
         elif contrib:
