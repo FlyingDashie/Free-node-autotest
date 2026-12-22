@@ -2275,7 +2275,9 @@ def _collect_single_source(source: dict[str, Any]) -> list[dict[str, Any]]:
         urls = []
         for item in items:
             raw = str(item)
-            if raw.startswith("discover:"):
+            if raw.startswith("discover:toolkit:"):
+                raw = raw.split(":", 3)[-1]
+            elif raw.startswith("discover:"):
                 raw = raw.split(":", 2)[-1]
             urls.append(raw)
         if crg_archive:
