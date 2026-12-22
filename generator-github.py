@@ -2271,16 +2271,18 @@ def _collect_single_source(source: dict[str, Any]) -> list[dict[str, Any]]:
         label = "discovery failed" if discover_pages else "source failed"
         print(f"[WARN] {label} | url={page}")
     if source_found:
-        contrib = contrib_urls
+        items = _primary_items(source)
+        urls = []
+        for item in items:
+            raw = str(item)
+            if raw.startswith("discover:"):
+                raw = raw.split(":", 2)[-1]
+            urls.append(raw)
         if crg_archive:
-            extra = f" | url={crg_archive}"
-        elif contrib:
-            agg = _aggregate_urls(contrib)
-            extra = f" | from={len(contrib)} | url={agg}" if len(contrib) > 1 else f" | url={agg}"
-        elif discover_pages:
-            extra = f" | url={_aggregate_urls(discover_pages)}"
-        elif used_url:
-            extra = f" | url={used_url}"
+            urls = [crg_archive]
+        if urls:
+            agg = _aggregate_urls(urls)
+            extra = f" | from={len(urls)} | url={agg}"
         else:
             extra = ""
         print(f"[OK] proxies={len(source_found)} | source={source_bracket(source)}{extra}")
